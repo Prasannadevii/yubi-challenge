@@ -289,7 +289,7 @@ def generate(n_calls: int, seed: int = 7, violation_rate: float = 0.25):
 
 
 def write_dataset(path: str, labels_path: str, n_calls: int, seed: int = 7) -> None:
-    with open(path, "w") as f, open(labels_path, "w") as g:
+    with open(path, "w",encoding="utf-8") as f, open(labels_path, "w") as g:
         for c, lab, held in generate(n_calls, seed):
             f.write(json.dumps(c, ensure_ascii=False) + "\n")
             g.write(json.dumps({"call_id": c["call_id"], "labels": sorted(lab), "held": held}) + "\n")

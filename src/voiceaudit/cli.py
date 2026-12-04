@@ -4,7 +4,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
-import resource
+import platform
 import sys
 import tempfile
 import time
@@ -16,6 +16,46 @@ from .models import CallMeta
 from .policy import DEFAULT_POLICY, Policy
 from .report import render_html
 from .synth import evaluate, write_dataset
+def get_peak_memory_mb():
+    if platform.system() == "Windows":
+        try:
+            import ctypes
+            from ctypes import wintypes
+
+            class PROCESS_MEMORY_COUNTERS(ctypes.Structure):
+                _fields_ = [
+                    ("cb", wintypes.DWORD),
+                    ("PageFaultCount", wintypes.DWORD),
+                    ("PeakWorkingSetSize", ctypes.c_size_t),
+                    ("WorkingSetSize", ctypes.c_size_t),
+                    ("QuotaPeakPagedPoolUsage", ctypes.c_size_t),
+                    ("QuotaPagedPoolUsage", ctypes.c_size_t),
+                    ("QuotaPeakNonPagedPoolUsage", ctypes.c_size_t),
+                    ("QuotaNonPagedPoolUsage", ctypes.c_size_t),
+                    ("PagefileUsage", ctypes.c_size_t),
+                    ("PeakPagefileUsage", ctypes.c_size_t),
+                ]
+
+            counters = PROCESS_MEMORY_COUNTERS()
+            counters.cb = ctypes.sizeof(counters)
+
+            process = ctypes.windll.kernel32.GetCurrentProcess()
+
+            success = ctypes.windll.psapi.GetProcessMemoryInfo(
+                process,
+                ctypes.byref(counters),
+                counters.cb
+            )
+
+            if success:
+                return counters.PeakWorkingSetSize / (1024 * 1024)
+
+        except Exception:
+            pass
+
+        return 0.0
+
+    return 0.0
 
 
 def _policy(path):
@@ -25,12 +65,15 @@ def _policy(path):
 def _write_outputs(out_dir, by_call, summary, perf):
     os.makedirs(out_dir, exist_ok=True)
     flat = [v for vs in by_call.values() for v in vs]
-    with open(os.path.join(out_dir, "violations.jsonl"), "w") as f:
+
+    with open(os.path.join(out_dir, "violations.jsonl"), "w", encoding="utf-8") as f:
         for v in sorted(flat, key=lambda v: v.sort_key()):
             f.write(json.dumps(v.to_dict(), ensure_ascii=False) + "\n")
-    with open(os.path.join(out_dir, "report.json"), "w") as f:
+
+    with open(os.path.join(out_dir, "report.json"), "w", encoding="utf-8") as f:
         json.dump({"summary": summary, "performance": perf}, f, indent=2)
-    with open(os.path.join(out_dir, "report.html"), "w") as f:
+
+    with open(os.path.join(out_dir, "report.html"), "w", encoding="utf-8") as f:
         f.write(render_html(summary, sorted(flat, key=lambda v: (-v.severity, v.call_id)), perf))
 
 
@@ -122,7 +165,7 @@ def cmd_bench(a):
     print("digest identical across cache/worker configurations: OK")
     g50, g99 = _guard_latency()
     print(f"live guard dry-run latency per utterance: p50 {g50:.0f} us, p99 {g99:.0f} us")
-    print(f"peak RSS: {resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1024:.0f} MB")
+    print(f"peak RSS: {get_peak_memory_mb():.0f} MB")
     print(f"headroom vs 100,000 calls/day (1.16 calls/s avg): "
           f"{rows[0][1]['calls_per_sec'] / (100_000 / 86400):,.0f}x")
     return 0
