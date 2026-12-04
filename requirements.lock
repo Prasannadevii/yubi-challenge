@@ -1,0 +1,5 @@
+# Dev/test only. The runtime package has ZERO third-party dependencies (stdlib only).
+pytest==8.3.4
+pluggy==1.7.0
+iniconfig==2.3.1
+packaging==26.3

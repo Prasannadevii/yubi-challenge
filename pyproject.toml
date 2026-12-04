@@ -1,0 +1,20 @@
+[build-system]
+requires = ["setuptools==75.6.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "voiceaudit"
+version = "1.0.0"
+description = "Invariant verification and continuous audit for autonomous collections voice agents"
+requires-python = ">=3.10"
+dependencies = []          # stdlib only: nothing to pin, nothing to drift
+
+[project.optional-dependencies]
+test = ["pytest==8.3.4"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src", "tests"]
+testpaths = ["tests"]
