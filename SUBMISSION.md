@@ -3,21 +3,13 @@
 **Problem:** 4 – AI Voice Agent Safety \& Invariant Verification
 
 
-
-
 **Candidate Name:** Prasannadevi S
-
-
 
 
 **Institution \& Roll Identifier:** Vellore Institute of Technology,Vellore - 23BKT0134
 
 
-
-
 **GitHub Repository Link:** https://github.com/Prasannadevii/yubi-challenge
-
-
 
 
 **Target Commit Hash:** 10c062cf9c3c80b022fb6e8cebdeeea6a00e4235
